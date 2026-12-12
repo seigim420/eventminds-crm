@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EventMinds ERP — Pilotage événementiel</title>
+<style>
+:root {
+--bg: #0b1120; --card: #151e2f; --card-2: #1e293b; --border: #2d3748;
+--card-inner: #0f172a; --text: #f8fafc; --muted: #94a3b8;
+--emerald: #10b981; --red: #ef4444; --blue: #3b82f6; --purple: #a855f7; --accent: #6366f1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background: var(--bg); color: var(--text); line-height: 1.5; padding: 16px; min-height: 100vh;
+}
+.container { max-width: 1000px; margin: 0 auto; }
+
+/* HEADER */
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+header h1 span { color: var(--accent); }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* BOUTONS */
+button { background: var(--card-2); color: var(--text); border: 1px solid var(--border); padding: 10px 16px; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .2s; font-family: inherit; }
+button:active { transform: scale(0.97); }
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.btn-grad { background: linear-gradient(135deg, var(--accent), #8b5cf6); border: none; color: white; }
+
+/* EVENT BAR & TABS */
+.event-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+.event-bar select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 500; flex: 1; min-width: 200px; outline: none; }
+.tabs { display: flex; gap: 8px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+.tab { background: transparent; border: none; padding: 10px 16px; border-radius: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 14px; transition: all .2s; }
+.tab.active { background: var(--card-2); color: var(--text); box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+/* KPI & PANELS */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.kpi-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.kpi-val { font-size: 20px; font-weight: 800; margin: 4px 0; }
+.kpi-foot { font-size: 11px; color: var(--muted); }
+.kpi-card { background: linear-gradient(145deg, var(--card), #111827); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+.kpi-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+.kpi-card .value { font-size: 26px; font-weight: 800; margin-top: 8px; letter-spacing: -1px; }
+.kpi-card.revenus .value { color: var(--emerald); }
+.kpi-card.depenses .value { color: var(--red); }
+.kpi-card.resultat .value { color: var(--blue); }
+.kpi-card.marge .value { color: var(--purple); }
+.kpi-card.positive { border-color: rgba(16, 185, 129, 0.3); background: linear-gradient(145deg, rgba(16,185,129,0.05), #111827); }
+
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 24px; }
+.panel-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; }
+.panel-top h2 { font-size: 16px; font-weight: 700; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.item-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.item-head { margin-bottom: 12px; }
+.item-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.inputs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+.field input { width: 100%; background: var(--card-inner); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; }
+.field input:focus { border-color: var(--accent); }
+
+/* CARTES DE CONTRÔLE */
+.rubrique { margin-bottom: 24px; }
+.rubrique-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 8px; }
+.control-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.control-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.control-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.control-total { font-size: 16px; font-weight: 800; color: var(--emerald); }
+.control-total.depense { color: var(--red); }
+
+.slider-group { display: flex; flex-direction: column; gap: 8px; }
+.slider-labels { display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; }
+.slider-label-text { color: var(--muted); font-weight: 500; }
+.slider-value-box { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 4px 10px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; width: 120px; outline: none; }
+.slider-value-box:focus { border-color: var(--accent); }
+input[type="range"] { width: 100%; height: 10px; -webkit-appearance: none; background: var(--border); border-radius: 5px; outline: none; margin: 8px 0; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; background: white; border-radius: 50%; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.4); border: 3px solid var(--accent); transition: transform 0.1s; }
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.15); }
+
+/* TABLES */
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+.bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+
+/* MODAL & TOAST */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 24px; max-width: 400px; width: 100%; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+.modal h3 { margin-bottom: 20px; font-size: 18px; }
+.modal label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; margin-top: 16px; font-weight: 600; }
+.modal input { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 12px; border-radius: 10px; font-size: 16px; font-family: inherit; outline: none; }
+.modal input:focus { border-color: var(--accent); }
+.modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 600; opacity: 0; transition: all .3s; z-index: 200; pointer-events: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.add-btn { width: 100%; padding: 14px; border-radius: 12px; border: 2px dashed var(--background); background: transparent; color: var(--muted); font-weight: 600; margin-top: 8px; }
+.add-btn:active { background: var(--card); }
+
+/* MOBILE */
+@media (max-width: 768px) {
+.slider-value-box { width: 100px; }
+.inputs-2 { grid-template-columns: 1fr; }
+table, thead, tbody, th, td, tr { display: block; width: 100%; }
+thead tr { position: absolute; top: -9999px; left: -9999px; }
+tr { border: 1px solid var(--border); margin-bottom: 16px; border-radius: 12px; background: var(--card); padding: 12px; }
+td { border: none; position: relative; padding: 8px 0 8px 45%; text-align: right; white-space: normal; }
+td:before { position: absolute; left: 12px; top: 8px; width: 40%; white-space: nowrap; text-align: left; font-weight: 600; color: var(--muted); content: attr(data-label); }
+tfoot td { padding-left: 12px; text-align: right; font-weight: bold; }
+tfoot td:before { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+<h1><span>EventMinds</span> ERP</h1>
+<div class="header-actions">
+<button id="btn-export-csv" class="ghost">Exporter CSV</button>
+<button id="btn-export-json" class="ghost">Exporter JSON</button>
+<button id="btn-reset" class="danger">Réinitialiser</button>
+</div>
+</header>
+
+<div class="event-bar">
+<select id="event-selector"></select>
+<button id="btn-new-event" class="primary small">Nouvel événement</button>
+<button id="btn-rename-event" class="small">Renommer</button>
+</div>
+
+<div class="tabs">
+<button class="tab active" data-tab="dashboard">Centre de Contrôle</button>
+<button class="tab" data-tab="jourj">Jour J</button>
+<button class="tab" data-tab="bilan">Bilan & KPI</button>
+<button class="tab" data-tab="revenus">Revenus</button>
+<button class="tab" data-tab="depenses">Dépenses</button>
+</div>
+
+<div class="kpi-grid" id="kpi-grid"></div>
+
+<!-- TAB: DASHBOARD -->
+<div id="tab-dashboard" class="tab-content" style="display:block">
+<div class="section">
+<div class="section-header">
+<h2>Revenus Prévus</h2>
+<div class="section-total" id="total-revenus">0 Ar</div>
+</div>
+<div id="revenus-container"></div>
+</div>
+
+<div class="section">
+<div class="section-header">
+<h2>Dépenses Prévues</h2>
+<div class="section-total depense" id="total-depenses">0 Ar</div>
+</div>
+<div id="depenses-container"></div>
+</div>
+</div>
+
+<!-- TAB: JOUR J -->
+<div id="tab-jourj" class="tab-content" style="display:none">
+<section class="panel" id="liveTrackerSection">
+<div class="panel-top">
+<h2>Suivi Événement en Temps Réel</h2>
+<span id="liveNetBadge" style="color:#34d399;font-weight:700;">+0 Ar</span>
+</div>
+
+<div style="background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+<div>
+<div style="font-size:12px; color:var(--muted); font-weight:600;">Écart vs Budget Prévu</div>
+<div style="font-size:11px; color:var(--muted);">Encaissements réels comparés aux revenus prévus</div>
+</div>
+<div id="liveVsBudget" style="font-size:20px; font-weight:800; color:var(--emerald);">0 Ar</div>
+</div>
+
+<div class="kpi-strip" style="margin-bottom:14px;">
+<div class="kpi">
+<div class="kpi-title">Entrées Réelles</div>
+<div class="kpi-val" id="liveEntriesVal">0</div>
+<div class="kpi-foot" id="liveEntriesSub">0 Early • 0 Std • 0 VIP</div>
+</div>
+<div class="kpi">
+<div class="kpi-title">Encaissements Réels</div>
+<div class="kpi-val" style="color:#22d3ee" id="liveInVal">0 Ar</div>
+<div class="kpi-foot">Billets + F&amp;B + Autres</div>
+</div>
+<div class="kpi">
+<div class="kpi-title">Décaissements Réels</div>
+<div class="kpi-val" style="color:#fb7185" id="liveOutVal">0 Ar</div>
+<div class="kpi-foot">Dépenses terrain enregistrées</div>
+</div>
+<div class="kpi kpi-pos" id="liveNetCard">
+<div class="kpi-title">Solde Cash Réel</div>
+<div class="kpi-val" id="liveCashNet">0 Ar</div>
+<div class="kpi-foot">Encaissé − Décaissé</div>
+</div>
+</div>
+
+<div class="grid-2" style="margin-bottom:14px;">
+<div class="item-card" style="margin-bottom:0;">
+<div class="item-head">
+<div class="item-title">Compteurs d'Entrées &amp; Caisse</div>
+</div>
+<div class="inputs-2" style="margin-bottom:10px;">
+<div class="field">
+<label for="liveEarly">Entrées Early Bird</label>
+<input type="number" id="liveEarly" min="0" step="1" value="0">
+</div>
+<div class="field">
+<label for="liveStd">Entrées Standard</label>
+<input type="number" id="liveStd" min="0" step="1" value="0">
+</div>
+</div>
+<div class="inputs-2" style="margin-bottom:10px;">
+<div class="field">
+<label for="liveVip">Entrées VIP</label>
+<input type="number" id="liveVip" min="0" step="1" value="0">
+</div>
+<div class="field">
+<label for="liveFbIn">Caisse F&amp;B encaissée (Ar)</label>
+<input type="number" id="liveFbIn" min="0" step="1000" value="0">
+</div>
+</div>
+<div class="field">
+<label for="liveOtherIn">Autres encaissements réels (Ar)</label>
+<input type="number" id="liveOtherIn" min="0" step="1000" value="0">
+</div>
+</div>
+
+<div class="item-card" style="margin-bottom:0;">
+<div class="item-head">
+<div class="item-title">Décaissement Rapide &amp; Journal Terrain</div>
+</div>
+<div class="inputs-2" style="margin-bottom:10px;">
+<div class="field">
+<label for="liveExpNote">Poste / Note terrain</label>
+<input type="text" id="liveExpNote" placeholder="Ex. Acompte son" style="width:100%;background:var(--card-inner);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;">
+</div>
+<div class="field">
+<label for="liveExpAmt">Montant décaissé (Ar)</label>
+<input type="number" id="liveExpAmt" min="0" step="1000" value="0">
+</div>
+</div>
+<div class="actions" style="margin-bottom:10px; display:flex; gap:8px;">
+<button class="btn btn-grad" id="btnAddLiveExp" type="button" style="flex:1;">Ajouter dépense</button>
+<button class="btn" id="btnResetLive" type="button">Réinitialiser</button>
+</div>
+<div id="liveLogList" style="max-height:140px;overflow-y:auto;font-size:12px;color:var(--muted);"></div>
+</div>
+</div>
+</section>
+</div>
+
+<!-- TAB: BILAN -->
+<div id="tab-bilan" class="tab-content" style="display:none">
+<div class="section">
+<div class="section-header"><h2>Bilan Prévisionnel (Rubriques)</h2></div>
+<table id="bilan-table"></table>
+</div>
+<div class="section">
+<div class="section-header"><h2>Répartition des revenus prévus</h2></div>
+<div id="bilan-revenus"></div>
+</div>
+<div class="section">
+<div class="section-header"><h2>Répartition des dépenses prévues</h2></div>
+<div id="bilan-depenses"></div>
+</div>
+
+<div class="section" id="bilan-reel-section">
+<div class="section-header"><h2>Résultats Réels (Jour J)</h2></div>
+<table id="bilan-reel-table"></table>
+</div>
+</div>
+
+<!-- TAB: REVENUS -->
+<div id="tab-revenus" class="tab-content" style="display:none">
+<div class="section">
+<div class="section-header"><h2>Détail des revenus prévus</h2></div>
+<table id="revenus-table"></table>
+</div>
+</div>
+
+<!-- TAB: DEPENSES -->
+<div id="tab-depenses" class="tab-content" style="display:none">
+<div class="section">
+<div class="section-header"><h2>Détail des dépenses prévues</h2></div>
+<table id="depenses-table"></table>
+</div>
+</div>
+
+</div>
+
+
+<div class="modal-overlay" id="modal">
+<div class="modal">
+<h3 id="modal-title">Titre</h3>
+<div id="modal-body"></div>
+<div class="modal-actions">
+<button id="modal-cancel" class="ghost">Annuler</button>
+<button id="modal-confirm" class="primary">Confirmer</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="file-input" accept=".json" style="display:none">
+
+<script>
+const STORAGE_KEY = 'eventminds_erp_final_v1';
+
+function defaultEvent(name) {
+return {
+id: 'evt_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+name: name || 'Nouvel événement',
+createdAt: new Date().toISOString(),
+live: { early: 0, std: 0, vip: 0, fbIn: 0, otherIn: 0, expenses: [] },
+revenus: [
+{ id: 'bil_eb', rubrique: 'billetterie', label: 'Billets Early Bird', quantite: 200, prix: 15000 },
+{ id: 'bil_std', rubrique: 'billetterie', label: 'Billets Standard', quantite: 400, prix: 25000 },
+{ id: 'bil_vip', rubrique: 'billetterie', label: 'Billets VIP', quantite: 80, prix: 60000 },
+{ id: 'fb', rubrique: 'food_beverage', label: 'Revenus Food & Beverage', quantite: 4, prix: 3000000 },
+{ id: 'sp_evt', rubrique: 'sponsoring', label: 'Sponsors Événementiels', quantite: 2, prix: 8000000 },
+{ id: 'sp_ann', rubrique: 'sponsoring', label: 'Annonceurs & Visibilité', quantite: 4, prix: 2500000 },
+{ id: 'pr_corp', rubrique: 'prestations', label: 'Corporate & ONG', quantite: 1, prix: 35000000 },
+{ id: 'pr_priv', rubrique: 'prestations', label: 'Privé & Activations', quantite: 1, prix: 12000000 },
+{ id: 'pr_tech', rubrique: 'prestations', label: 'Technique, Studio & Captation', quantite: 1, prix: 6000000 },
+],
+depenses: [
+{ id: 'd_lieu', rubrique: 'directes', label: 'Lieu, tentes, podiums', montant: 12000000 },
+{ id: 'd_av', rubrique: 'directes', label: 'Technique AV', montant: 11000000 },
+{ id: 'd_art', rubrique: 'directes', label: 'Cachets artistes', montant: 11000000 },
+{ id: 'd_cat', rubrique: 'directes', label: 'Catering & F&B', montant: 10000000 },
+{ id: 'd_log', rubrique: 'directes', label: 'Logistique & fret', montant: 7500000 },
+{ id: 'd_photo', rubrique: 'directes', label: 'Photo, vidéo, scéno', montant: 6000000 },
+{ id: 'd_spons', rubrique: 'directes', label: 'Contreparties sponsors', montant: 6000000 },
+{ id: 'd_reserve', rubrique: 'directes', label: 'Réserve imprévus & sécu', montant: 5800000 },
+{ id: 'd_struct', rubrique: 'structure', label: 'Quote-part structure', montant: 7500000 },
+],
+};
+}
+
+const RUBRIQUES_REVENUS = {
+billetterie: { label: 'Billetterie', color: '#3b82f6' },
+food_beverage: { label: 'Food & Beverage', color: '#f59e0b' },
+sponsoring: { label: 'Sponsoring & Annonceurs', color: '#a855f7' },
+prestations: { label: 'Prestations & Projets', color: '#10b981' },
+};
+
+const RUBRIQUES_DEPENSES = {
+directes: { label: 'Dépenses Directes', color: '#ef4444' },
+structure: { label: 'Charges Fixes', color: '#f97316' },
+};
+
+let state = { events: [], currentEventId: null };
+
+function loadState() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) {
+state = JSON.parse(raw);
+if (!state.events || state.events.length === 0) throw new Error('empty');
+state.events.forEach(e => {
+if (!e.live) e.live = { early: 0, std: 0, vip: 0, fbIn: 0, otherIn: 0, expenses: [] };
+});
+} else throw new Error('no data');
+} catch {
+const evt = defaultEvent('Mon premier événement');
+state = { events: [evt], currentEventId: evt.id };
+saveState();
+}
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function getCurrentEvent() { return state.events.find(e => e.id === state.currentEventId); }
+
+const fmt = n => new Intl.NumberFormat('fr-MG').format(Math.round(n)) + ' Ar';
+
+function totalRevenus(evt) { return evt.revenus.reduce((s, r) => s + r.quantite * r.prix, 0); }
+function totalDepenses(evt) { return evt.depenses.reduce((s, d) => s + d.montant, 0); }
+function computeKPI(evt) {
+const rev = totalRevenus(evt);
+const dep = totalDepenses(evt);
+const res = rev - dep;
+const marge = rev > 0 ? (res / rev) * 100 : 0;
+return { rev, dep, res, marge };
+}
+function groupByRubrique(items, rubriqueKey, valueFn) {
+return items.reduce((acc, it) => {
+acc[it[rubriqueKey]] = (acc[it[rubriqueKey]] || 0) + valueFn(it);
+return acc;
+}, {});
+}
+
+let toastTimer;
+function toast(msg) {
+const el = document.getElementById('toast');
+el.textContent = msg;
+el.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+let modalCallback = null;
+function openModal(title, htmlBody, onConfirm) {
+document.getElementById('modal-title').textContent = title;
+document.getElementById('modal-body').innerHTML = htmlBody;
+document.getElementById('modal').classList.add('show');
+modalCallback = onConfirm;
+}
+function closeModal() {
+document.getElementById('modal').classList.remove('show');
+modalCallback = null;
+}
+document.getElementById('modal-cancel').onclick = closeModal;
+document.getElementById('modal-confirm').onclick = () => {
+if (modalCallback) modalCallback();
+closeModal();
+};
+
+function render() {
+const evt = getCurrentEvent();
+if (!evt) return;
+renderEventSelector();
+renderKPI(evt);
+renderRevenus(evt);
+renderDepenses(evt);
+renderBilan(evt);
+renderTablesDetail(evt);
+renderLiveTracker(evt);
+document.getElementById('total-revenus').textContent = fmt(totalRevenus(evt));
+document.getElementById('total-depenses').textContent = fmt(totalDepenses(evt));
+}
+
+function renderEventSelector() {
+const sel = document.getElementById('event-selector');
+sel.innerHTML = state.events.map(e =>
+`<option value="${e.id}" ${e.id === state.currentEventId ? 'selected' : ''}>${escapeHtml(e.name)}</option>`
+).join('');
+}
+
+function renderKPI(evt) {
+const k = computeKPI(evt);
+const positive = k.res >= 0;
+document.getElementById('kpi-grid').innerHTML = `
+<div class="kpi-card revenus">
+<div class="label">Revenus Prévus</div>
+<div class="value">${fmt(k.rev)}</div>
+</div>
+<div class="kpi-card depenses">
+<div class="label">Dépenses Prévues</div>
+<div class="value">${fmt(k.dep)}</div>
+</div>
+<div class="kpi-card resultat ${positive ? 'positive' : ''}">
+<div class="label">Résultat Prévu</div>
+<div class="value">${fmt(k.res)}</div>
+</div>
+<div class="kpi-card marge">
+<div class="label">Marge Prévue</div>
+<div class="value">${k.marge.toFixed(1)} %</div>
+</div>
+`;
+}
+
+function renderLiveTracker(evt) {
+const live = evt.live || { early: 0, std: 0, vip: 0, fbIn: 0, otherIn: 0, expenses: [] };
+
+document.getElementById('liveEarly').value = live.early;
+document.getElementById('liveStd').value = live.std;
+document.getElementById('liveVip').value = live.vip;
+document.getElementById('liveFbIn').value = live.fbIn;
+document.getElementById('liveOtherIn').value = live.otherIn;
+
+const totalEntries = live.early + live.std + live.vip;
+document.getElementById('liveEntriesVal').textContent = totalEntries;
+document.getElementById('liveEntriesSub').textContent = `${live.early} Early • ${live.std} Std • ${live.vip} VIP`;
+
+const prixEB = evt.revenus.find(r => r.id === 'bil_eb')?.prix || 0;
+const prixStd = evt.revenus.find(r => r.id === 'bil_std')?.prix || 0;
+const prixVip = evt.revenus.find(r => r.id === 'bil_vip')?.prix || 0;
+const billetIn = (live.early * prixEB) + (live.std * prixStd) + (live.vip * prixVip);
+const totalIn = billetIn + live.fbIn + live.otherIn;
+document.getElementById('liveInVal').textContent = fmt(totalIn);
+
+const totalOut = live.expenses.reduce((s, e) => s + e.amount, 0);
+document.getElementById('liveOutVal').textContent = fmt(totalOut);
+
+const net = totalIn - totalOut;
+const netEl = document.getElementById('liveCashNet');
+const badge = document.getElementById('liveNetBadge');
+netEl.textContent = fmt(net);
+badge.textContent = (net >= 0 ? '+' : '') + fmt(net);
+
+netEl.style.color = net >= 0 ? 'var(--emerald)' : 'var(--red)';
+badge.style.color = net >= 0 ? '#34d399' : '#fb7185';
+document.getElementById('liveNetCard').className = net >= 0 ? 'kpi kpi-pos' : 'kpi';
+
+const budgetRev = totalRevenus(evt);
+const ecart = totalIn - budgetRev;
+const ecartEl = document.getElementById('liveVsBudget');
+ecartEl.textContent = (ecart >= 0 ? '+' : '') + fmt(ecart);
+ecartEl.style.color = ecart >= 0 ? 'var(--emerald)' : 'var(--red)';
+
+const logList = document.getElementById('liveLogList');
+if (live.expenses.length === 0) {
+logList.innerHTML = '<div style="text-align:center;padding:12px;">Aucune dépense terrain enregistrée.</div>';
+} else {
+let logHtml = live.expenses.slice().reverse().map(e => `
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+<span>${escapeHtml(e.note)} <span style="font-size:10px;color:var(--muted);">${new Date(e.date).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span></span>
+<span style="color:var(--red);font-weight:700;">-${fmt(e.amount)}</span>
+</div>
+`).join('');
+
+logHtml += `
+<div style="display:flex;justify-content:space-between;padding:10px 0; border-top:2px solid var(--border); margin-top:4px;">
+<span style="font-weight:700; color:var(--text);">TOTAL DÉCAISSÉ</span>
+<span style="color:var(--red);font-weight:800; font-size:14px;">-${fmt(totalOut)}</span>
+</div>
+`;
+logList.innerHTML = logHtml;
+}
+
+renderBilanReel(evt);
+}
+
+function renderBilanReel(evt) {
+const live = evt.live;
+const section = document.getElementById('bilan-real-section');
+section.style.display = 'block';
+
+const prixEB = evt.revenus.find(r => r.id === 'bil_eb')?.prix || 0;
+const prixStd = evt.revenus.find(r => r.id === 'bil_std')?.prix || 0;
+const prixVip = evt.revenus.find(r => r.id === 'bil_vip')?.prix || 0;
+const billetIn = (live.early * prixEB) + (live.std * prixStd) + (live.vip * prixVip);
+const totalIn = billetIn + live.fbIn + live.otherIn;
+const totalOut = live.expenses.reduce((s, e) => s + e.amount, 0);
+const net = totalIn - totalOut;
+
+const budgetRev = totalRevenus(evt);
+const ecart = totalIn - budgetRev;
+
+document.getElementById('bilan-reel-table').innerHTML = `
+<thead><tr><th>Poste</th><th style="text-align:right">Montant</th></tr></thead>
+<tbody>
+<tr><td data-label="Poste">Billetterie réelle (Early, Std, VIP)</td><td data-label="Montant" class="num" style="color:var(--emerald);">${fmt(billetIn)}</td></tr>
+<tr><td data-label="Poste">Caisse F&B réelle</td><td data-label="Montant" class="num" style="color:var(--emerald);">${fmt(live.fbIn)}</td></tr>
+<tr><td data-label="Poste">Autres encaissements réels</td><td data-label="Montant" class="num" style="color:var(--emerald);">${fmt(live.otherIn)}</td></tr>
+<tr><td data-label="Poste"><strong>Total Encaissements Réels</strong></td><td data-label="Montant" class="num" style="color:var(--emerald);font-weight:700;">${fmt(totalIn)}</td></tr>
+<tr><td data-label="Poste">Dépenses terrain (Journal)</td><td data-label="Montant" class="num" style="color:var(--red);font-weight:700;">${fmt(totalOut)}</td></tr>
+<tr><td data-label="Poste"><strong>Solde Cash Réel</strong></td><td data-label="Montant" class="num" style="color:${net >= 0 ? 'var(--emerald)' : 'var(--red)'}; font-weight:700;">${fmt(net)}</td></tr>
+<tr><td data-label="Poste">Écart vs Budget (Revenus Prévus: ${fmt(budgetRev)})</td><td data-label="Montant" class="num" style="color:${ecart >= 0 ? 'var(--emerald)' : 'var(--red)'}; font-weight:700;">${(ecart >= 0 ? '+' : '') + fmt(ecart)}</td></tr>
+</tbody>
+`;
+}
+
+function renderRevenus(evt) {
+const container = document.getElementById('revenus-container');
+container.innerHTML = Object.entries(RUBRIQUES_REVENUS).map(([key, meta]) => {
+const lignes = evt.revenus.filter(r => r.rubrique === key);
+return `
+<div class="rubrique">
+<div class="rubrique-title">${meta.label}</div>
+${lignes.map(l => `
+<div class="control-card">
+<div class="control-header">
+<div class="control-title">${escapeHtml(l.label)}</div>
+<div class="control-total" id="total-rev-${l.id}">${fmt(l.quantite * l.prix)}</div>
+</div>
+
+<div class="slider-group">
+<div class="slider-labels">
+<span class="slider-label-text">Quantité (Prévue)</span>
+<input type="number" class="slider-value-box" value="${l.quantite}" data-action="rev-qte-input" data-id="${l.id}">
+</div>
+<input type="range" min="0" max="${l.quantite * 3 || 1000}" step="1" value="${l.quantite}"
+data-action="rev-qte-slider" data-id="${l.id}">
+</div>
+
+<div class="slider-group">
+<div class="slider-labels">
+<span class="slider-label-text">Prix unitaire</span>
+<input type="number" class="slider-value-box" value="${l.prix}" data-action="rev-prix-input" data-id="${l.id}">
+</div>
+<input type="range" min="0" max="${l.prix * 3 || 100000}" step="1000" value="${l.prix}"
+data-action="rev-prix-slider" data-id="${l.id}">
+</div>
+</div>
+`).join('')}
+<button class="add-btn" data-action="rev-add" data-rubrique="${key}">+ Ajouter</button>
+</div>
+`;
+}).join('');
+}
+
+function renderDepenses(evt) {
+const container = document.getElementById('depenses-container');
+container.innerHTML = Object.entries(RUBRIQUES_DEPENSES).map(([key, meta]) => {
+const lignes = evt.depenses.filter(d => d.rubrique === key);
+return `
+<div class="rubrique">
+<div class="rubrique-title">${meta.label}</div>
+${lignes.map(l => `
+<div class="control-card">
+<div class="control-header">
+<div class="control-title">${escapeHtml(l.label)}</div>
+<div class="control-total depense" id="total-dep-${l.id}">${fmt(l.montant)}</div>
+</div>
+
+<div class="slider-group">
+<div class="slider-labels">
+<span class="slider-label-text">Montant (Prévu)</span>
+<input type="number" class="slider-value-box" value="${l.montant}" data-action="dep-montant-input" data-id="${l.id}">
+</div>
+<input type="range" min="0" max="${l.montant * 3 || 20000000}" step="100000" value="${l.montant}"
+data-action="dep-montant-slider" data-id="${l.id}">
+</div>
+</div>
+`).join('')}
+<button class="add-btn" data-action="dep-add" data-rubrique="${key}">+ Ajouter</button>
+</div>
+`;
+}).join('');
+}
+
+function renderBilan(evt) {
+const k = computeKPI(evt);
+const revByRub = groupByRubrique(evt.revenus, 'rubrique', r => r.quantite * r.prix);
+const depByRub = groupByRubrique(evt.depenses, 'rubrique', d => d.montant);
+
+const rows = [
+['Revenus Totaux', k.rev, k.rev, 'var(--emerald)'],
+...Object.entries(RUBRIQUES_REVENUS).map(([key, meta]) => {
+const v = revByRub[key] || 0;
+return [`&nbsp;&nbsp;${meta.label}`, v, k.rev > 0 ? (v/k.rev*100).toFixed(1) + ' %' : '0 %', meta.color];
+}),
+['Dépenses Totales', k.dep, k.dep, 'var(--red)'],
+...Object.entries(RUBRIQUES_DEPENSES).map(([key, meta]) => {
+const v = depByRub[key] || 0;
+return [`&nbsp;&nbsp;${meta.label}`, v, k.dep > 0 ? (v/k.dep*100).toFixed(1) + ' %' : '0 %', meta.color];
+}),
+['Résultat Net', k.res, k.res, k.res >= 0 ? 'var(--emerald)' : 'var(--red)'],
+['Marge Nette', null, k.marge.toFixed(1) + ' %', 'var(--purple)'],
+];
+
+document.getElementById('bilan-table').innerHTML = `
+<thead><tr><th>Poste</th><th style="text-align:right">Montant</th><th style="text-align:right">%</th></tr></thead>
+<tbody>${rows.map(([label, montant, pct, color]) => `
+<tr>
+<td data-label="Poste">${label}</td>
+<td data-label="Montant" class="num" style="color:${color}">${montant !== null ? fmt(montant) : '—'}</td>
+<td data-label="%" class="num">${pct}</td>
+</tr>
+`).join('')}</tbody>
+`;
+
+document.getElementById('bilan-revenus').innerHTML = Object.entries(RUBRIQUES_REVENUS).map(([key, meta]) => {
+const v = revByRub[key] || 0;
+const pct = k.rev > 0 ? (v/k.rev*100) : 0;
+return `
+<div style="margin-bottom:16px">
+<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+<span>${meta.label}</span>
+<span><strong>${fmt(v)}</strong> <span style="color:var(--muted)">(${pct.toFixed(1)} %)</span></span>
+</div>
+<div class="bar"><div class="bar-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+</div>
+`;
+}).join('');
+
+document.getElementById('bilan-depenses').innerHTML = Object.entries(RUBRIQUES_DEPENSES).map(([key, meta]) => {
+const v = depByRub[key] || 0;
+const pct = k.dep > 0 ? (v/k.dep*100) : 0;
+return `
+<div style="margin-bottom:16px">
+<div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px">
+<span>${meta.label}</span>
+<span><strong>${fmt(v)}</strong> <span style="color:var(--muted)">(${pct.toFixed(1)} %)</span></span>
+</div>
+<div class="bar"><div class="bar-fill" style="width:${pct}%;background:${meta.color}"></div></div>
+</div>
+`;
+}).join('');
+}
+
+function renderTablesDetail(evt) {
+document.getElementById('revenus-table').innerHTML = `
+<thead><tr><th>Rubrique</th><th>Libellé</th><th class="num">Quantité</th><th class="num">Prix</th><th class="num">Total</th></tr></thead>
+<tbody>
+${evt.revenus.map(r => `
+<tr>
+<td data-label="Rubrique">${RUBRIQUES_REVENUS[r.rubrique]?.label || r.rubrique}</td>
+<td data-label="Libellé">${escapeHtml(r.label)}</td>
+<td data-label="Quantité" class="num">${r.quantite}</td>
+<td data-label="Prix" class="num">${fmt(r.prix)}</td>
+<td data-label="Total" class="num" style="color:var(--emerald);font-weight:600">${fmt(r.quantite * r.prix)}</td>
+</tr>
+`).join('')}
+</tbody>
+<tfoot>
+<tr><td colspan="4" style="text-align:right;font-weight:600">Total</td>
+<td class="num" style="color:var(--emerald);font-weight:700">${fmt(totalRevenus(evt))}</td></tr>
+</tfoot>
+`;
+
+document.getElementById('depenses-table').innerHTML = `
+<thead><tr><th>Rubrique</th><th>Libellé</th><th class="num">Montant</th></tr></thead>
+<tbody>
+${evt.depenses.map(d => `
+<tr>
+<td data-label="Rubrique">${RUBRIQUES_DEPENSES[d.rubrique]?.label || d.rubrique}</td>
+<td data-label="Libellé">${escapeHtml(d.label)}</td>
+<td data-label="Montant" class="num" style="color:var(--red);font-weight:600">${fmt(d.montant)}</td>
+</tr>
+`).join('')}
+</tbody>
+<tfoot>
+<tr><td colspan="2" style="text-align:right;font-weight:600">Total</td>
+<td class="num" style="color:var(--red);font-weight:700">${fmt(totalDepenses(evt))}</td></tr>
+</tfoot>
+`;
+}
+
+function escapeHtml(s) {
+return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================================================
+INTERACTIONS JOUR J
+============================================================ */
+document.getElementById('liveEarly').addEventListener('input', e => updateLiveField('early', e.target.value));
+document.getElementById('liveStd').addEventListener('input', e => updateLiveField('std', e.target.value));
+document.getElementById('liveVip').addEventListener('input', e => updateLiveField('vip', e.target.value));
+document.getElementById('liveFbIn').addEventListener('input', e => updateLiveField('fbIn', e.target.value));
+document.getElementById('liveOtherIn').addEventListener('input', e => updateLiveField('otherIn', e.target.value));
+
+function updateLiveField(field, value) {
+const evt = getCurrentEvent();
+if (!evt) return;
+evt.live[field] = Math.max(0, Number(value) || 0);
+saveState();
+renderLiveTracker(evt);
+}
+
+document.getElementById('btnAddLiveExp').addEventListener('click', () => {
+const evt = getCurrentEvent();
+if (!evt) return;
+const note = document.getElementById('liveExpNote').value.trim();
+const amt = Math.max(0, Number(document.getElementById('liveExpAmt').value) || 0);
+
+if (!note) return toast('Note requise pour la dépense');
+if (amt === 0) return toast('Montant requis');
+
+evt.live.expenses.push({ id: 'exp_' + Date.now(), note, amount: amt, date: new Date().toISOString() });
+saveState();
+
+document.getElementById('liveExpNote').value = '';
+document.getElementById('liveExpAmt').value = '';
+renderLiveTracker(evt);
+toast('Dépense terrain ajoutée');
+});
+
+document.getElementById('btnResetLive').addEventListener('click', () => {
+if (!confirm('Réinitialiser le suivi Jour J (entrées, caisse et dépenses terrain) ?')) return;
+const evt = getCurrentEvent();
+evt.live = { early: 0, std: 0, vip: 0, fbIn: 0, otherIn: 0, expenses: [] };
+saveState();
+renderLiveTracker(evt);
+toast('Suivi Jour J réinitialisé');
+});
+
+/* ============================================================
+INTERACTIONS PRÉVISIONNEL
+============================================================ */
+document.addEventListener('input', e => {
+const evt = getCurrentEvent();
+if (!evt) return;
+const action = e.target.dataset.action;
+const id = e.target.dataset.id;
+if (!action || !id) return;
+
+const val = Math.max(0, Number(e.target.value) || 0);
+
+if (action === 'rev-qte-slider' || action === 'rev-qte-input') {
+const ligne = evt.revenus.find(r => r.id === id);
+if (!ligne) return;
+ligne.quantite = val;
+saveState();
+
+const card = e.target.closest('.control-card');
+if (action === 'rev-qte-slider') card.querySelector(`[data-action="rev-qte-input"]`).value = val;
+if (action === 'rev-qte-input') {
+const slider = card.querySelector(`[data-action="rev-qte-slider"]`);
+if (val > Number(slider.max)) slider.max = val * 1.5;
+slider.value = val;
+}
+card.querySelector(`#total-rev-${id}`).textContent = fmt(ligne.quantite * ligne.prix);
+refreshTotalsSoft(evt);
+}
+
+if (action === 'rev-prix-slider' || action === 'rev-prix-input') {
+const ligne = evt.revenus.find(r => r.id === id);
+if (!ligne) return;
+ligne.prix = val;
+saveState();
+
+const card = e.target.closest('.control-card');
+if (action === 'rev-prix-slider') card.querySelector(`[data-action="rev-prix-input"]`).value = val;
+if (action === 'rev-prix-input') {
+const slider = card.querySelector(`[data-action="rev-prix-slider"]`);
+if (val > Number(slider.max)) slider.max = val * 1.5;
+slider.value = val;
+}
+card.querySelector(`#total-rev-${id}`).textContent = fmt(ligne.quantite * ligne.prix);
+refreshTotalsSoft(evt);
+}
+
+if (action === 'dep-montant-slider' || action === 'dep-montant-input') {
+const ligne = evt.depenses.find(d => d.id === id);
+if (!ligne) return;
+ligne.montant = val;
+saveState();
+
+const card = e.target.closest('.control-card');
+if (action === 'dep-montant-slider') card.querySelector(`[data-action="dep-montant-input"]`).value = val;
+if (action === 'dep-montant-input') {
+const slider = card.querySelector(`[data-action="dep-montant-slider"]`);
+if (val > Number(slider.max)) slider.max = val * 1.5;
+slider.value = val;
+}
+card.querySelector(`#total-dep-${id}`).textContent = fmt(ligne.montant);
+refreshTotalsSoft(evt);
+}
+});
+
+function refreshTotalsSoft(evt) {
+const k = computeKPI(evt);
+document.getElementById('total-revenus').textContent = fmt(k.rev);
+document.getElementById('total-depenses').textContent = fmt(k.dep);
+
+const positive = k.res >= 0;
+document.getElementById('kpi-grid').innerHTML = `
+<div class="kpi-card revenus">
+<div class="label">Revenus Prévus</div>
+<div class="value">${fmt(k.rev)}</div>
+</div>
+<div class="kpi-card depenses">
+<div class="label">Dépenses Prévues</div>
+<div class="value">${fmt(k.dep)}</div>
+</div>
+<div class="kpi-card resultat ${positive ? 'positive' : ''}">
+<div class="label">Résultat Prévu</div>
+<div class="value">${fmt(k.res)}</div>
+</div>
+<div class="kpi-card marge">
+<div class="label">Marge Prévue</div>
+<div class="value">${k.marge.toFixed(1)} %</div>
+</div>
+`;
+
+if (document.getElementById('tab-bilan').style.display !== 'none') renderBilan(evt);
+if (document.getElementById('tab-revenus').style.display !== 'none') renderTablesDetail(evt);
+if (document.getElementById('tab-depenses').style.display !== 'none') renderTablesDetail(evt);
+if (document.getElementById('tab-jourj').style.display !== 'none') renderLiveTracker(evt);
+}
+
+document.addEventListener('click', e => {
+const evt = getCurrentEvent();
+if (!evt) return;
+const action = e.target.dataset.action;
+const id = e.target.dataset.id;
+
+if (action === 'rev-add') {
+const rubrique = e.target.dataset.rubrique;
+openModal('Nouvelle ligne de revenu', `
+<label>Libellé</label>
+<input type="text" id="m-label" placeholder="Ex: Billets Premium">
+<label>Quantité initiale</label>
+<input type="number" id="m-qte" min="0" value="1">
+<label>Prix unitaire initial (Ar)</label>
+<input type="number" id="m-prix" min="0" step="1000" value="0">
+`, () => {
+const label = document.getElementById('m-label').value.trim();
+const qte = Math.max(0, Number(document.getElementById('m-qte').value) || 0);
+const prix = Math.max(0, Number(document.getElementById('m-prix').value) || 0);
+if (!label) return toast('Libellé requis');
+evt.revenus.push({ id: 'rev_' + Date.now(), rubrique, label, quantite: qte, prix });
+saveState(); render(); toast('Ligne ajoutée');
+});
+}
+if (action === 'dep-add') {
+const rubrique = e.target.dataset.rubrique;
+openModal('Nouvelle ligne de dépense', `
+<label>Libellé</label>
+<input type="text" id="m-label" placeholder="Ex: Sécurité">
+<label>Montant initial (Ar)</label>
+<input type="number" id="m-montant" min="0" step="1000" value="0">
+`, () => {
+const label = document.getElementById('m-label').value.trim();
+const montant = Math.max(0, Number(document.getElementById('m-montant').value) || 0);
+if (!label) return toast('Libellé requis');
+evt.depenses.push({ id: 'dep_' + Date.now(), rubrique, label, montant });
+saveState(); render(); toast('Ligne ajoutée');
+});
+}
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+document.querySelectorAll('.tab').forEach(tab => {
+tab.addEventListener('click', () => {
+document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+tab.classList.add('active');
+document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
+
+const evt = getCurrentEvent();
+if (!evt) return;
+
+if (tab.dataset.tab === 'bilan') renderBilan(evt);
+if (tab.dataset.tab === 'revenus' || tab.dataset.tab === 'depenses') renderTablesDetail(evt);
+if (tab.dataset.tab === 'jourj') renderLiveTracker(evt);
+if (tab.dataset.tab === 'dashboard') {
+renderKPI(evt);
+renderRevenus(evt);
+renderDepenses(evt);
+}
+});
+});
+});
+
+document.getElementById('event-selector').onchange = e => {
+state.currentEventId = e.target.value;
+saveState(); render();
+};
+
+document.getElementById('btn-new-event').onclick = () => {
+openModal('Nouvel événement', `
+<label>Nom de l'événement</label>
+<input type="text" id="m-name" placeholder="Ex: Gala 2026">
+`, () => {
+const name = document.getElementById('m-name').value.trim();
+if (!name) return toast('Nom requis');
+const evt = defaultEvent(name);
+state.events.push(evt);
+state.currentEventId = evt.id;
+saveState(); render(); toast('Événement créé');
+});
+};
+
+document.getElementById('btn-rename-event').onclick = () => {
+const evt = getCurrentEvent();
+if (!evt) return;
+openModal('Renommer l\'événement', `
+<label>Nom</label>
+<input type="text" id="m-name" value="${escapeHtml(evt.name)}">
+`, () => {
+const name = document.getElementById('m-name').value.trim();
+if (!name) return toast('Nom requis');
+evt.name = name;
+saveState(); render(); toast('Renommé');
+});
+};
+
+document.getElementById('btn-reset').onclick = () => {
+if (!confirm('Réinitialiser l\'événement courant ?')) return;
+const current = getCurrentEvent();
+const fresh = defaultEvent(current.name);
+fresh.id = current.id;
+state.events = state.events.map(e => e.id === current.id ? fresh : e);
+saveState(); render(); toast('Réinitialisé');
+};
+
+document.getElementById('btn-export-csv').onclick = () => {
+const evt = getCurrentEvent();
+const k = computeKPI(evt);
+
+const live = evt.live;
+const prixEB = evt.revenus.find(r => r.id === 'bil_eb')?.prix || 0;
+const prixStd = evt.revenus.find(r => r.id === 'bil_std')?.prix || 0;
+const prixVip = evt.revenus.find(r => r.id === 'bil_vip')?.prix || 0;
+const billetIn = (live.early * prixEB) + (live.std * prixStd) + (live.vip * prixVip);
+const totalIn = billetIn + live.fbIn + live.otherIn;
+const totalOut = live.expenses.reduce((s, e) => s + e.amount, 0);
+const netReel = totalIn - totalOut;
+
+const rows = [
+['=== EVENTMINDS ERP ==='], ['Événement', evt.name], ['Date export', new Date().toLocaleString('fr-FR')], [],
+['=== KPI PRÉVISIONNELS ==='], ['Revenus (Ar)', k.rev], ['Dépenses (Ar)', k.dep], ['Résultat (Ar)', k.res], ['Marge (%)', k.marge.toFixed(2)], [],
+['=== SUIVI JOUR J ==='], ['Entrées EB', live.early], ['Entrées Std', live.std], ['Entrées VIP', live.vip],
+['Caisse F&B', live.fbIn], ['Autres encaissements', live.otherIn],
+['Total Encaissé Réel', totalIn], ['Total Décaissé Réel', totalOut], ['Solde Cash Réel', netReel], [],
+['=== JOURNAL TERRAIN ==='], ['Note', 'Montant (Ar)', 'Heure'],
+...live.expenses.map(x => [x.note, x.amount, new Date(x.date).toLocaleTimeString('fr-FR')]), [],
+['=== REVENUS PRÉVUS ==='], ['Rubrique', 'Libellé', 'Qté', 'Prix', 'Total'],
+...evt.revenus.map(r => [r.rubrique, r.label, r.quantite, r.prix, r.quantite * r.prix]), ['', '', '', 'TOTAL', totalRevenus(evt)], [],
+['=== DÉPENSES PRÉVUES ==='], ['Rubrique', 'Libellé', 'Montant'],
+...evt.depenses.map(d => [d.rubrique, d.label, d.montant]), ['', '', 'TOTAL', totalDepenses(evt)],
+];
+const csv = rows.map(row => row.map(cell => {
+const s = String(cell ?? '');
+return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}).join(',')).join('\n');
+const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+a.download = `eventminds_${evt.name.replace(/[^a-z0-9]/gi, '_')}.csv`; a.click(); toast('CSV exporté');
+};
+
+document.getElementById('btn-export-json').onclick = () => {
+const data = JSON.stringify(state, null, 2);
+const blob = new Blob([data], { type: 'application/json' });
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+a.download = `eventminds_backup.json`; a.click(); toast('JSON exporté');
+};
+
+loadState();
+render();
+</script>
+</body>
+</html>
